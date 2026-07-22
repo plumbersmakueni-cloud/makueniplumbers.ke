@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — Makueni Plumbers</title>
+<meta name="description" content="Contact Makueni Plumbers. Call, WhatsApp, or send us a message — we respond fast.">
+<link rel="icon" href="img/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="nav-mount"></div>
+<section class="page-head">
+  <div class="container">
+    <h1>Get in Touch</h1>
+    <p>Book a plumber, request a quote, or just ask a question.</p>
+  </div>
+</section>
+<section>
+  <div class="container contact-grid">
+    <div class="contact-card reveal">
+      <div class="info-item">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><b>Address</b><span>Wote Town, Makueni County</span></div>
+      </div>
+      <div class="info-item">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.7a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg></div>
+        <div><b>Phone</b><span>+254 746472383</span></div>
+      </div>
+      <div class="info-item">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg></div>
+        <div><b>Email</b><span>info@makueniplumbers.co.ke</span></div>
+      </div>
+      <div class="info-item">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div><b>Working Hours</b><span>Mon–Sat: 7am–7pm<br>24/7 emergency line</span></div>
+      </div>
+      <a class="btn btn-wa" href="https://wa.me/254746472383" target="_blank" style="width:100%;justify-content:center">Chat on WhatsApp</a>
+    </div>
+
+    <div class="contact-card reveal">
+      <h3 style="margin-bottom:6px">Send a message</h3>
+      <p style="color:var(--muted);margin-bottom:20px;font-size:.92rem">We'll reply within a few hours.</p>
+      <div id="form-notice"></div>
+      <form id="contact-form">
+        <div class="field"><label>Name</label><input required name="name" placeholder="Your full name"></div>
+        <div class="field"><label>Phone</label><input required name="phone" placeholder="+254 …"></div>
+        <div class="field"><label>Email</label><input type="email" name="email" placeholder="you@example.com"></div>
+        <div class="field"><label>Service Needed</label>
+          <select name="service">
+            <option>General Enquiry</option>
+            <option>Installation</option>
+            <option>Repair</option>
+            <option>Tank Cleaning</option>
+            <option>Pump Servicing</option>
+          </select>
+        </div>
+        <div class="field"><label>Message</label><textarea required name="message" placeholder="Tell us about the job…"></textarea></div>
+        <button class="btn btn-blue" type="submit" style="width:100%;justify-content:center">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+<div id="footer-mount"></div>
+<script src="app.js"></script>
+<script>
+  mountLayout("contact.html");
+  const form = document.getElementById("contact-form");
+  const notice = document.getElementById("form-notice");
+  form.addEventListener("submit",(e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const arr = JSON.parse(localStorage.getItem("mp_messages")||"[]");
+    arr.unshift({...data,at:new Date().toISOString()});
+    localStorage.setItem("mp_messages", JSON.stringify(arr));
+    notice.innerHTML = '<div class="notice">Thanks! Your message has been received. We\'ll be in touch shortly.</div>';
+    form.reset();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Products — Makueni Plumbers</title>
+<meta name="description" content="Shop quality plumbing products in Makueni. Pipes, tanks, mixers, pumps, taps and more — WhatsApp to order.">
+<link rel="icon" href="img/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="nav-mount"></div>
+<section class="page-head">
+  <div class="container">
+    <h1>Our Products</h1>
+    <p>Genuine plumbing supplies at fair prices — enquire on WhatsApp to order.</p>
+  </div>
+</section>
+<section>
+  <div class="container">
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="products"></div>
+  </div>
+</section>
+<div id="footer-mount"></div>
+<script src="app.js"></script>
+<script>
+  mountLayout("products.html");
+  const products = loadProducts();
+  const cats = ["All", ...new Set(products.map(p=>p.cat))];
+  const filters = document.getElementById("filters");
+  filters.innerHTML = cats.map((c,i)=>`<button class="filter ${i===0?'active':''}" data-cat="${c}">${c}</button>`).join("");
+  const grid = document.getElementById("products");
+  function render(cat){
+    const list = cat==="All" ? products : products.filter(p=>p.cat===cat);
+    grid.innerHTML = list.map(productCard).join("");
+    observeReveals();
+  }
+  render("All");
+  filters.addEventListener("click",(e)=>{
+    const b = e.target.closest(".filter"); if(!b) return;
+    filters.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    render(b.dataset.cat);
+  });
+</script>
+</body>
+</html>

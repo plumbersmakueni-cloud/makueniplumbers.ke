@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel — Makueni Plumbers</title>
+<meta name="description" content="Admin panel for Makueni Plumbers — manage products and view contact messages.">
+<link rel="icon" href="img/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="nav-mount"></div>
+
+<div id="login" class="admin-wrap">
+  <h2>Admin Login</h2>
+  <div id="login-notice"></div>
+  <form id="login-form">
+    <div class="field"><label>Username</label><input name="u" required></div>
+    <div class="field"><label>Password</label><input name="p" type="password" required></div>
+    <button class="btn btn-blue" style="width:100%;justify-content:center">Log In</button>
+  </form>
+</div>
+
+<section class="admin-panel" id="panel">
+  <div class="container" style="padding-top:40px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div>
+        <h1 style="font-size:1.8rem">Admin Dashboard</h1>
+        <p style="color:var(--muted)">Manage products and view messages.</p>
+      </div>
+      <button class="btn btn-blue" id="logout">Log Out</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab active" data-tab="products">Products</button>
+      <button class="tab" data-tab="add">Add Product</button>
+      <button class="tab" data-tab="messages">Messages</button>
+    </div>
+
+    <div id="tab-products">
+      <div style="overflow-x:auto">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Category</th><th>Price (KES)</th><th>Stock</th><th></th></tr></thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-add" style="display:none">
+      <div class="contact-card" style="max-width:560px">
+        <h3 style="margin-bottom:16px">Add New Product</h3>
+        <form id="add-form">
+          <div class="field"><label>Name</label><input name="name" required></div>
+          <div class="field"><label>Category</label><input name="cat" required placeholder="e.g. Fixtures"></div>
+          <div class="field"><label>Price (KES)</label><input name="price" type="number" min="0" required></div>
+          <div class="field"><label>Description</label><textarea name="desc" required></textarea></div>
+          <div class="field"><label>Image URL</label><input name="img" value="img/pvc.jpg" required></div>
+          <div class="field"><label>Stock</label>
+            <select name="stock"><option value="in">In Stock</option><option value="low">Low Stock</option><option value="out">Out of Stock</option></select>
+          </div>
+          <button class="btn btn-blue" style="width:100%;justify-content:center">Add Product</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="tab-messages" style="display:none">
+      <div id="messages-list"></div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+<script src="app.js"></script>
+<script>
+  mountLayout("admin.html");
+  const CREDS = {u:"admin",p:"makueni123"};
+  const loginEl = document.getElementById("login");
+  const panel = document.getElementById("panel");
+  function showPanel(){ loginEl.style.display="none"; panel.classList.add("active"); renderProducts(); renderMessages(); }
+  if(sessionStorage.getItem("mp_admin")==="1") showPanel();
+
+  document.getElementById("login-form").addEventListener("submit",(e)=>{
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    if(d.u===CREDS.u && d.p===CREDS.p){ sessionStorage.setItem("mp_admin","1"); showPanel(); }
+    else document.getElementById("login-notice").innerHTML = '<div class="notice err">Invalid credentials.</div>';
+  });
+  document.getElementById("logout").addEventListener("click",()=>{sessionStorage.removeItem("mp_admin");location.reload();});
+
+  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    ["products","add","messages"].forEach(k=>document.getElementById("tab-"+k).style.display = k===t.dataset.tab?"block":"none");
+  }));
+
+  function renderProducts(){
+    const list = loadProducts();
+    document.getElementById("products-tbody").innerHTML = list.map(p=>`
+      <tr>
+        <td><b>${p.name}</b><br><small style="color:var(--muted)">${p.desc}</small></td>
+        <td>${p.cat}</td>
+        <td>${p.price.toLocaleString("en-KE")}</td>
+        <td>${stockBadge(p.stock)}</td>
+        <td><button class="icon-btn danger" data-del="${p.id}">Delete</button></td>
+      </tr>`).join("");
+    document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+      if(!confirm("Delete this product?")) return;
+      const id = +b.dataset.del;
+      saveProducts(loadProducts().filter(p=>p.id!==id));
+      renderProducts();
+    }));
+  }
+  document.getElementById("add-form").addEventListener("submit",(e)=>{
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    const list = loadProducts();
+    list.push({id: Date.now(), name:d.name, cat:d.cat, price:+d.price, desc:d.desc, img:d.img, stock:d.stock});
+    saveProducts(list);
+    e.target.reset();
+    alert("Product added.");
+    renderProducts();
+  });
+
+  function renderMessages(){
+    const msgs = JSON.parse(localStorage.getItem("mp_messages")||"[]");
+    const el = document.getElementById("messages-list");
+    if(!msgs.length){ el.innerHTML = '<div class="notice">No messages yet.</div>'; return; }
+    el.innerHTML = msgs.map((m,i)=>`
+      <div class="contact-card" style="margin-bottom:14px">
+        <div class="row"><b>${m.name}</b><small style="color:var(--muted)">${new Date(m.at).toLocaleString()}</small></div>
+        <div style="color:var(--muted);font-size:.9rem;margin:4px 0 10px">${m.phone} · ${m.email||"—"} · ${m.service}</div>
+        <p>${m.message}</p>
+        <button class="icon-btn danger" data-msg="${i}" style="margin-top:8px">Delete</button>
+      </div>`).join("");
+    el.querySelectorAll("[data-msg]").forEach(b=>b.addEventListener("click",()=>{
+      const i = +b.dataset.msg;
+      const arr = JSON.parse(localStorage.getItem("mp_messages")||"[]");
+      arr.splice(i,1);
+      localStorage.setItem("mp_messages", JSON.stringify(arr));
+      renderMessages();
+    }));
+  }
+</script>
+</body>
+</html>
